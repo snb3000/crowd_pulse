@@ -1,9 +1,11 @@
 "use client";
 
 import { QRCodeSVG } from "qrcode.react";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Floater } from "@/components/Floater";
 import { Questions } from "@/components/Questions";
+import { RoomPulse } from "@/components/RoomPulse";
+import { hypeLevel, pushHypeSample } from "@/lib/hype";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { useRoom, type ConnectionStatus, type Reaction } from "@/lib/useRoom";
 
@@ -57,8 +59,11 @@ function createFloater(reaction: Reaction): FloaterItem {
 export default function ScreenPage() {
   const origin = useSyncExternalStore(subscribeToOrigin, readOrigin, readServerOrigin);
   const [floaters, setFloaters] = useState<FloaterItem[]>([]);
+  const [hype, setHype] = useState(0);
+  const hypeSamples = useRef<number[]>([]);
 
   const spawnFloater = useCallback((reaction: Reaction) => {
+    setHype(pushHypeSample(hypeSamples.current));
     const floater = createFloater(reaction);
     setFloaters((current) => {
       const next = [...current, floater];
@@ -66,7 +71,14 @@ export default function ScreenPage() {
     });
   }, []);
 
-  const { questions, people, status, error } = useRoom({
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHype(hypeLevel(hypeSamples.current));
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const { questions, totals, people, status, error } = useRoom({
     trackPhone: false,
     onReaction: spawnFloater,
   });
@@ -94,6 +106,10 @@ export default function ScreenPage() {
         </p>
       ) : null}
       {error ? <p className="relative z-30 mx-6 mt-4 text-red-300 sm:mx-8">{error}</p> : null}
+
+      <div className="relative z-30 mt-6">
+        <RoomPulse totals={totals} hype={hype} />
+      </div>
 
       <div className="relative z-30 grid flex-1 gap-6 px-6 py-6 sm:px-8 lg:grid-cols-[auto_minmax(280px,420px)] lg:items-stretch">
         <aside className="lg:col-start-2 lg:row-start-1">

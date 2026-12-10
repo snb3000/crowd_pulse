@@ -1,18 +1,13 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
-import {
-  rememberVotedId,
-  subscribeVotedIds,
-  votedIdsServerSnapshot,
-  votedIdsSnapshot,
-  type Question,
-} from "@/lib/questions";
+import { useState, type FormEvent } from "react";
+import type { Question } from "@/lib/questions";
 
 type QuestionsProps =
   | {
       mode: "phone";
       questions: Question[];
+      votedIds: ReadonlySet<string>;
       onSubmit: (body: string) => Promise<string | null>;
       onUpvote: (id: string) => Promise<string | null>;
     }
@@ -27,6 +22,7 @@ export function Questions(props: QuestionsProps) {
       return (
         <PhoneQuestions
           questions={props.questions}
+          votedIds={props.votedIds}
           onSubmit={props.onSubmit}
           onUpvote={props.onUpvote}
         />
@@ -42,10 +38,12 @@ export function Questions(props: QuestionsProps) {
 
 function PhoneQuestions({
   questions,
+  votedIds,
   onSubmit,
   onUpvote,
 }: {
   questions: Question[];
+  votedIds: ReadonlySet<string>;
   onSubmit: (body: string) => Promise<string | null>;
   onUpvote: (id: string) => Promise<string | null>;
 }) {
@@ -53,11 +51,6 @@ function PhoneQuestions({
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const votedKey = useSyncExternalStore(subscribeVotedIds, votedIdsSnapshot, votedIdsServerSnapshot);
-  const votedIds = useMemo(
-    () => new Set(votedKey.length === 0 ? [] : votedKey.split(",")),
-    [votedKey],
-  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,9 +72,7 @@ function PhoneQuestions({
     setPendingId(null);
     if (message) {
       setFormError(message);
-      return;
     }
-    rememberVotedId(id);
   }
 
   return (

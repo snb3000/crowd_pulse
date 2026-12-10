@@ -40,9 +40,10 @@ function createBurst(emoji: Emoji): Burst {
 export default function PhonePage() {
   const tapTimes = useRef<number[]>([]);
   const [bursts, setBursts] = useState<Burst[]>([]);
-  const { questions, status, error, sendReaction, submitQuestion, upvoteQuestion } = useRoom({
-    trackPhone: true,
-  });
+  const { questions, votedIds, status, error, sendReaction, submitQuestion, upvoteQuestion } =
+    useRoom({
+      trackPhone: true,
+    });
 
   return (
     <main className="relative mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-8 px-4 py-6">
@@ -83,6 +84,7 @@ export default function PhonePage() {
       <Questions
         mode="phone"
         questions={questions}
+        votedIds={votedIds}
         onSubmit={submitQuestion}
         onUpvote={upvoteQuestion}
       />

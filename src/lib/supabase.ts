@@ -8,6 +8,13 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 export const supabase = createClient(
   supabaseUrl ?? "https://placeholder.supabase.co",
   supabaseKey ?? "placeholder-anon-key",
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+    },
+  },
 );
 
 export const ROOM = "nyc";
@@ -20,4 +27,15 @@ const emojiSet: ReadonlySet<string> = new Set(EMOJIS);
 
 export function isEmoji(value: string): value is Emoji {
   return emojiSet.has(value);
+}
+
+export function emptyReactionTotals(): Record<Emoji, number> {
+  return {
+    "🔥": 0,
+    "👏": 0,
+    "😂": 0,
+    "🤯": 0,
+    "❤️": 0,
+    "🚀": 0,
+  };
 }
