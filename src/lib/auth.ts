@@ -1,3 +1,5 @@
+"use client";
+
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
 let pendingSignIn: Promise<string | null> | null = null;

@@ -19,7 +19,7 @@ That split is the product:
 - **See the energy, then the record.** The hype bar fills from reactions in the last 10 seconds (full at 10). The numbers under it are the totals for the whole session, so a quiet minute does not wipe the score.
 - **Let the room pick the next question.** Submissions and upvotes stay on screen, so the host can take the question people actually want.
 - **Count the people who joined.** The headcount is phones in the room. The projector does not count itself.
-- **Stay fair when it is busy.** Each phone is limited to about five taps a second, so one person cannot flood the wall. Upvotes go through the database. With anonymous sign-in turned on, each phone gets its own id and a second upvote on the same question does not count.
+- **Stay fair when it is busy.** Each phone is limited to about five taps a second, so one person cannot flood the wall. Each phone signs in anonymously and can upvote a question once.
 
 It fits a conference talk, a meetup, a class, an all-hands, or any room where the interesting part is what the audience does back.
 
@@ -37,7 +37,7 @@ One Next.js app, hosted on Vercel. The browser talks to Supabase directly. There
 
 Row Level Security keeps the writes narrow. Anyone can read questions and totals. Anyone can add a question only when it starts at zero votes. Clients cannot edit the vote count or the emoji totals themselves. `upvote` and `react` are `security definer` functions, so the increment happens inside Postgres.
 
-Votes are meant to be one per phone per question. `question_votes` stores a single row for each question and user. Anonymous sign-in gives the phone that user id with no password and no email. Turn it on in the Supabase dashboard under **Authentication → Sign In / Providers → Anonymous** before relying on that dedupe in a live room.
+Votes are one per phone per question. The phone signs in anonymously, with no password and no email, and `upvote` runs only for that signed-in user. `question_votes` stores one row per question and user, so a second upvote does nothing. Anonymous sign-in has to stay enabled under **Authentication → Sign In / Providers → Anonymous**.
 
 ## Run it locally
 

@@ -208,7 +208,8 @@ export function useRoom(options: {
         setVotedIds(new Set(ids));
       })
       .catch(() => {
-        // Reactions and votes still work. Dedupe starts after anonymous sign-in is enabled.
+        if (!active) return;
+        setError("This phone isn't signed in, so votes won't count until you refresh.");
       });
 
     return () => {
@@ -254,9 +255,10 @@ export function useRoom(options: {
   const upvoteQuestion = useCallback(async (id: string) => {
     if (!isSupabaseConfigured) return "Supabase isn't configured yet.";
     try {
-      await ensureAnonymousUser();
+      const userId = await ensureAnonymousUser();
+      if (!userId) return "Sign in failed. Refresh and try the vote again.";
     } catch {
-      // Vote without a user id until anonymous sign-in is enabled.
+      return "Sign in failed. Refresh and try the vote again.";
     }
 
     const { error: voteError } = await supabase.rpc("upvote", { qid: id });
